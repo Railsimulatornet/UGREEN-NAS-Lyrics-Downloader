@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.4 - 2026-12-01
+
+### Deutsch
+
+- Python-Basisimage auf 3.15 aktualisiert. Offene Debian-Sicherheitsmeldungen bleiben bestehen.
+
+### English
+
+- Updated the Python base image to 3.15. Outstanding Debian vulnerability reports remain open.
+
 ## 1.0.3 - 2026-10-17
 
 ### Deutsch

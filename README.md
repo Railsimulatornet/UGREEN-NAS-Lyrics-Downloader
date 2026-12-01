@@ -99,7 +99,7 @@ Die vollständige Vorlage findest du in [.env.example](UGREEN-NAS-Lyrics-Downloa
 | `SAVE_REPORT` | `true` | JSON-Bericht speichern |
 | `REPORT_PATH` | `/reports/last_report.json` | Berichtspfad im Container |
 | `LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING` oder `ERROR` |
-| `USER_AGENT` | `UGREEN-NAS-Lyrics-Downloader/1.0.3 (Roman-Glos)` | Kennung für LRCLIB-Anfragen |
+| `USER_AGENT` | `UGREEN-NAS-Lyrics-Downloader/1.0.4 (Roman-Glos)` | Kennung für LRCLIB-Anfragen |
 
 Für einen ersten Test kannst du `DRY_RUN=true` setzen. Dann werden weder Lyrics und Audio-Tags noch der JSON-Bericht geschrieben. Der Downloader fragt LRCLIB weiterhin ab und protokolliert die vorgesehenen Aktionen.
 
@@ -154,9 +154,9 @@ Verwende bei einer vorhandenen UGOS-Installation ihren tatsächlichen Projektnam
 | Docker Hub | `railsimulatornet/ugreen-nas-lyrics-downloader` |
 | GitHub Container Registry | `ghcr.io/railsimulatornet/ugreen-nas-lyrics-downloader` |
 
-Beide Quellen bieten `linux/amd64` und `linux/arm64`. Version **1.0.3** ist der feste Release-Stand; `latest` erhält geprüfte Wartungsbuilds. Deren Tags enthalten Version, Datum und Laufnummer.
+Beide Quellen bieten `linux/amd64` und `linux/arm64`. Version **1.0.4** ist der feste Release-Stand; `latest` erhält geprüfte Wartungsbuilds. Deren Tags enthalten Version, Datum und Laufnummer.
 
-Für ein vorgebautes Image entfernst du den `build:`-Block aus deiner Compose-Datei und setzt `image:` auf eine dieser Quellen mit `:1.0.3` oder `:latest`. Behalte Benutzer, Umgebungsdatei, Mounts und Sicherheitsoptionen bei. Anschließend:
+Für ein vorgebautes Image entfernst du den `build:`-Block aus deiner Compose-Datei und setzt `image:` auf eine dieser Quellen mit `:1.0.4` oder `:latest`. Behalte Benutzer, Umgebungsdatei, Mounts und Sicherheitsoptionen bei. Anschließend:
 
 ```bash
 docker compose -p lyrics_downloader pull
@@ -182,7 +182,7 @@ Die Veröffentlichung baut beide Architekturen einmal, prüft sie und überträg
 - [Änderungsverlauf](UGREEN-NAS-Lyrics-Downloader/CHANGELOG.md)
 - [Releases und Hinweise zur aktuellen Version](https://github.com/Railsimulatornet/UGREEN-NAS-Lyrics-Downloader/releases)
 
-Das vorhandene DE/EN-Handbuch aus v1.0.1 bleibt unverändert. Die aktuellen Compose- und Sicherheitshinweise stehen in dieser README und in den Release Notes. Paketversion: **V1.0.3**.
+Das vorhandene DE/EN-Handbuch aus v1.0.1 bleibt unverändert. Die aktuellen Compose- und Sicherheitshinweise stehen in dieser README und in den Release Notes. Paketversion: **V1.0.4**.
 
 ### Lizenz
 
@@ -278,7 +278,7 @@ The complete template is available in [.env.example](UGREEN-NAS-Lyrics-Downloade
 | `SAVE_REPORT` | `true` | Save a JSON report |
 | `REPORT_PATH` | `/reports/last_report.json` | Report path inside the container |
 | `LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING` or `ERROR` |
-| `USER_AGENT` | `UGREEN-NAS-Lyrics-Downloader/1.0.3 (Roman-Glos)` | Identification for LRCLIB requests |
+| `USER_AGENT` | `UGREEN-NAS-Lyrics-Downloader/1.0.4 (Roman-Glos)` | Identification for LRCLIB requests |
 
 For an initial test, set `DRY_RUN=true`. Lyrics, audio tags and the JSON report are then not written. The downloader still queries LRCLIB and logs the planned actions.
 
@@ -333,9 +333,9 @@ Use the actual project name for an existing UGOS installation. `SCAN_INTERVAL_SE
 | Docker Hub | `railsimulatornet/ugreen-nas-lyrics-downloader` |
 | GitHub Container Registry | `ghcr.io/railsimulatornet/ugreen-nas-lyrics-downloader` |
 
-Both registries provide `linux/amd64` and `linux/arm64`. Version **1.0.3** is the fixed release; `latest` receives verified maintenance builds. Their tags contain the version, date and run number.
+Both registries provide `linux/amd64` and `linux/arm64`. Version **1.0.4** is the fixed release; `latest` receives verified maintenance builds. Their tags contain the version, date and run number.
 
-To use a prebuilt image, remove the `build:` block from your Compose file and set `image:` to one of these names with `:1.0.3` or `:latest`. Keep the user, environment file, mounts and security settings. Then run:
+To use a prebuilt image, remove the `build:` block from your Compose file and set `image:` to one of these names with `:1.0.4` or `:latest`. Keep the user, environment file, mounts and security settings. Then run:
 
 ```bash
 docker compose -p lyrics_downloader pull
@@ -361,7 +361,7 @@ The release process builds both architectures once, checks them and copies the s
 - [Changelog](UGREEN-NAS-Lyrics-Downloader/CHANGELOG.md)
 - [Releases and current version notes](https://github.com/Railsimulatornet/UGREEN-NAS-Lyrics-Downloader/releases)
 
-The existing DE/EN handbook from v1.0.1 is unchanged. Current Compose and security guidance is in this README and the release notes. Package version: **V1.0.3**.
+The existing DE/EN handbook from v1.0.1 is unchanged. Current Compose and security guidance is in this README and the release notes. Package version: **V1.0.4**.
 
 ### License
 

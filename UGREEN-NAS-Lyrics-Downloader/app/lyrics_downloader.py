@@ -28,7 +28,7 @@ from mutagen.oggopus import OggOpus
 from mutagen.oggvorbis import OggVorbis
 
 APP_NAME = "UGREEN NAS Lyrics Downloader"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.0.4"
 LRCLIB_BASE_URL = "https://lrclib.net/"
 
 

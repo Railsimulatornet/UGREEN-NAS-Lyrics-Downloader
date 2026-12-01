@@ -1,6 +1,6 @@
 FROM python:3.15-slim
 
-ARG VERSION=1.0.3
+ARG VERSION=1.0.4
 
 LABEL org.opencontainers.image.title="UGREEN NAS Lyrics Downloader" \
       org.opencontainers.image.version="${VERSION}" \
