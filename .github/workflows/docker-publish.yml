@@ -69,7 +69,7 @@ jobs:
 
   publish:
     needs: [metadata, security]
-    if: ${{ needs.metadata.outputs.publish == 'true' }}
+    if: ${{ needs.metadata.outputs.publish == 'true' && !(github.ref_type == 'tag' && github.event.forced) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
