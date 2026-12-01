@@ -138,7 +138,6 @@ jobs:
               --title "$(cat .github/release-title.txt)" \
               --notes-file .github/release-notes.md --latest \
               "$RUNNER_TEMP/lyrics-release/UGREEN-NAS-Lyrics-Downloader_V$RELEASE_VERSION.zip" \
-              "$RUNNER_TEMP/lyrics-release/UGREEN_NAS_Lyrics_Downloader_Handbuch_DE-EN.pdf" \
-              "$RUNNER_TEMP/lyrics-release/SHA256SUMS.txt"
+              "$RUNNER_TEMP/lyrics-release/UGREEN_NAS_Lyrics_Downloader_Handbuch_DE-EN.pdf"
           fi
 
