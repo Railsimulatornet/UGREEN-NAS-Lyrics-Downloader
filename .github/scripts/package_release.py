@@ -12,8 +12,7 @@ from release_metadata import REPOSITORY, validate_version
 
 PREVIOUS_ZIP = 'UGREEN-NAS-Lyrics-Downloader_V1.0.1.zip'
 MANUAL = 'UGREEN_NAS_Lyrics_Downloader_Handbuch_DE-EN.pdf'
-EXPECTED = {PREVIOUS_ZIP: 'af1cf9271656e8c6e2e97eaf918d5ccec23840f3326dc63e110f9c1c99c75efb',
-            MANUAL: 'f312b35222a250f5484bf3331879959406e6abb2f6f3e05007e33b94fdf3adad'}
+EXPECTED = {PREVIOUS_ZIP: 'af1cf9271656e8c6e2e97eaf918d5ccec23840f3326dc63e110f9c1c99c75efb'}
 
 
 def sha(path):
@@ -23,7 +22,7 @@ def sha(path):
 def build_package(previous, manual, output, version):
     source = Path('UGREEN-NAS-Lyrics-Downloader')
     validate_version(version)
-    if sha(previous) != EXPECTED[PREVIOUS_ZIP] or sha(manual) != EXPECTED[MANUAL]:
+    if sha(previous) != EXPECTED[PREVIOUS_ZIP]:
         raise ValueError('Previous release asset checksum mismatch')
     with zipfile.ZipFile(previous) as archive:
         entries = archive.infolist()
@@ -64,9 +63,10 @@ def build_package(previous, manual, output, version):
         contents[prefix + '.env.example'] = sample
         if prefix + '.env' in contents:
             contents[prefix + '.env'] = sample
-        for name in list(contents):
-            if PurePosixPath(name).name == MANUAL:
-                contents[name] = manual.read_bytes()
+        manuals = [name for name in contents if PurePosixPath(name).name == MANUAL]
+        if len(manuals) != 1:
+            raise ValueError('Unable to identify the manual in the package')
+        contents[manuals[0]] = manual.read_bytes()
         contents[prefix + 'VERSION'] = (version + '\n').encode()
         output.mkdir(parents=True, exist_ok=True)
         target = output / f'UGREEN-NAS-Lyrics-Downloader_V{version}.zip'
@@ -84,7 +84,7 @@ def build_package(previous, manual, output, version):
                     raise ValueError('Package does not match repository: ' + relative)
         shutil.copyfile(manual, output / MANUAL)
         (output / 'SHA256SUMS.txt').write_text(''.join(f'{sha(p)}  {p.name}\n' for p in (target, output / MANUAL)), encoding='utf-8')
-        print('Package structure preserved; current sources included; manual unchanged.')
+        print('Package structure preserved; current sources included; current manual included.')
         return target
 
 
@@ -93,10 +93,10 @@ def main():
     version = validate_version(Path('VERSION').read_text().strip())
     with tempfile.TemporaryDirectory(prefix='lyrics-release-baseline-') as tmp:
         command = ['gh', 'release', 'download', 'v1.0.1', '--repo', REPOSITORY, '--dir', tmp]
-        for name in EXPECTED:
+        for name in (PREVIOUS_ZIP,):
             command += ['--pattern', name]
         subprocess.run(command, check=True, timeout=120)
-        build_package(Path(tmp) / PREVIOUS_ZIP, Path(tmp) / MANUAL, output, version)
+        build_package(Path(tmp) / PREVIOUS_ZIP, Path(MANUAL), output, version)
 
 
 if __name__ == '__main__':
