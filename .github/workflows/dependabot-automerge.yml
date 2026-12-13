@@ -8,8 +8,6 @@ on:
       - '.github/scripts/dependabot_automerge.py'
       - '.github/scripts/patch_policy.py'
       - '.github/scripts/test_dependabot_automerge*.py'
-  pull_request_target:
-    types: [opened, reopened, synchronize]
   workflow_run:
     workflows:
       - CodeQL
@@ -35,60 +33,18 @@ concurrency:
 
 jobs:
   test:
-    if: github.event_name == 'pull_request' || github.event_name == 'pull_request_target'
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
     steps:
-      - name: PR lesend testen; bei Zielereignissen nur den vertrauenswuerdigen Basisstand
+      - name: Checkout PR for read-only tests
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.base.sha || github.ref }}
           persist-credentials: false
       - name: Run regression tests
         run: python3 -m unittest discover -s .github/scripts -p 'test_dependabot_automerge*.py' -v
-
-  classify:
-    if: >-
-      github.event_name == 'pull_request_target' &&
-      github.event.pull_request.user.login == 'dependabot[bot]' &&
-      github.event.pull_request.base.ref == 'main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      issues: write
-      pull-requests: write
-    steps:
-      - name: Read trusted Dependabot metadata
-        id: metadata
-        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-      - name: Mark patch candidates (labels are not merge authorization)
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          ECOSYSTEM: ${{ steps.metadata.outputs.package-ecosystem }}
-          UPDATE_TYPE: ${{ steps.metadata.outputs.update-type }}
-        shell: bash
-        run: |
-          set -Eeuo pipefail
-          for label in automerge:patch:github-actions automerge:patch:docker automerge:patch:pip; do
-            gh pr edit "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --remove-label "$label" >/dev/null 2>&1 || true
-          done
-          [[ "$UPDATE_TYPE" == 'version-update:semver-patch' ]] || exit 0
-          case "$ECOSYSTEM" in
-            github_actions) label="automerge:patch:github-actions" ;;
-            docker) label="automerge:patch:docker" ;;
-            pip) label="automerge:patch:pip" ;;
-            *) exit 0 ;;
-          esac
-          gh label create "$label" --repo "$GITHUB_REPOSITORY" \
-            --description 'Dependabot patch candidate; merge requires separate safety gates' \
-            --color '0E8A16' --force
-          gh pr edit "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --add-label "$label"
 
   merge:
     if: >-

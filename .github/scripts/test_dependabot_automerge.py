@@ -135,7 +135,7 @@ class PatchValidation(unittest.TestCase):
         with self.assertRaises(m.Blocked):
             m.eligible_files('docker', [{'filename': '.github/workflows/hack.yml', 'status': 'modified'}], cfg)
 
-    def test_patch_label_required(self):
+    def test_unknown_branch_or_conflicting_patch_labels_blocked(self):
         with self.assertRaises(m.Blocked):
             m.patch_family({'labels': [{'name': 'dependencies'}]})
         with self.assertRaises(m.Blocked):
@@ -198,6 +198,29 @@ class CheckRuns(unittest.TestCase):
 
 
 class Merging(unittest.TestCase):
+    def test_unlabelled_codeql_patch_still_requires_exact_checks(self):
+        a, sha = sample_api(require_pipeline=True)
+        a.data[f'/repos/{a.repo}/pulls/7']['labels'] = []
+        self.assertEqual(m.verify_candidate(a, 7, m.CONFIG['autoheal']),
+                         (sha, 'github-actions', 'b' * 40))
+        a.lists[f'/repos/{a.repo}/commits/{sha}/check-runs'][0]['conclusion'] = 'failure'
+        with self.assertRaises(m.Blocked):
+            m.merge_candidate(a, 7, m.CONFIG['autoheal'], False)
+        self.assertFalse(any(call[0] == 'PUT' for call in a.calls))
+
+    def test_unlabelled_docker_minor_update_rejected(self):
+        a, _ = sample_api(require_pipeline=True)
+        pr = a.data[f'/repos/{a.repo}/pulls/7']
+        pr['labels'] = []
+        pr['head']['ref'] = 'dependabot/docker/alpine-3.25'
+        a.lists[f'/repos/{a.repo}/pulls/7/files'] = [
+            {'filename': 'Dockerfile', 'status': 'modified'}]
+        a.revisions[('Dockerfile', 'b' * 40)] = 'FROM alpine:3.24.1\n'
+        a.files['Dockerfile'] = 'FROM alpine:3.25.0\n'
+        with self.assertRaisesRegex(m.Blocked, 'Not a strictly increasing patch release'):
+            m.merge_candidate(a, 7, m.CONFIG['autoheal'], False)
+        self.assertFalse(any(call[0] == 'PUT' for call in a.calls))
+
     def test_actual_docker_patch_passes(self):
         a, sha = sample_api(require_pipeline=True)
         a.data[f'/repos/{a.repo}/pulls/7']['labels'] = [{'name': 'automerge:patch:docker'}]
