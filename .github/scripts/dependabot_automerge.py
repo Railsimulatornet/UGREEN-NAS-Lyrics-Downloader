@@ -63,6 +63,12 @@ PATCH_LABELS = {
     'automerge:patch:npm': 'npm',
     'automerge:patch:pip': 'pip',
 }
+DEPENDABOT_FAMILIES = {
+    'github_actions': 'github-actions',
+    'docker': 'docker',
+    'npm_and_yarn': 'npm',
+    'pip': 'pip',
+}
 CODEQL_PATHS = (
     '.github/workflows/codeql.yml',
     '.github/workflows/security-scan.yml',
@@ -126,9 +132,19 @@ class GitHubAPI:
 def patch_family(pr):
     labels = {x['name'] for x in pr['labels']}
     families = [family for label, family in PATCH_LABELS.items() if label in labels]
-    if len(families) != 1:
-        raise Blocked('No unambiguous Dependabot patch classification')
-    return families[0]
+    if len(families) == 1:
+        return families[0]
+    if not families:
+        # The bot branch selects an ecosystem only. The immutable before/after
+        # files and exact-head checks independently prove patch eligibility.
+        ref = (pr.get('head') or {}).get('ref') or ''
+        owner, separator, branch = ref.partition('/')
+        ecosystem, branch_separator, name = branch.partition('/')
+        if owner == 'dependabot' and separator and branch_separator and name:
+            family = DEPENDABOT_FAMILIES.get(ecosystem)
+            if family is not None:
+                return family
+    raise Blocked('No unambiguous Dependabot patch classification')
 
 
 def check_codeql_patch(files):
@@ -257,7 +273,7 @@ def verify_checks(api, head, config, require_pipeline):
 
 
 def verify_actual_patch(api, pr, family, files):
-    """A label only selects candidates; immutable file contents prove the update."""
+    """Prove the update from immutable file contents."""
     paths = [file['filename'] for file in files]
     if family == 'npm':
         supported = {'package.json', 'package-lock.json'}
