@@ -4,6 +4,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+      day: monday
+      time: "08:45"
+      timezone: Europe/Berlin
     open-pull-requests-limit: 5
     groups:
       actions-patch:
@@ -15,6 +18,9 @@ updates:
     directory: /UGREEN-NAS-Lyrics-Downloader
     schedule:
       interval: weekly
+      day: monday
+      time: "08:45"
+      timezone: Europe/Berlin
     open-pull-requests-limit: 3
     groups:
       docker-patch:
@@ -26,6 +32,9 @@ updates:
     directory: /UGREEN-NAS-Lyrics-Downloader
     schedule:
       interval: weekly
+      day: monday
+      time: "08:45"
+      timezone: Europe/Berlin
     open-pull-requests-limit: 5
     groups:
       python-patch:
